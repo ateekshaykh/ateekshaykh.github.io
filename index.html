@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Projects</title>
+<meta name="description" content="Six projects: LexDesk, WebSocket Chat, research-agent, HabitatIQ, FlyScout and Stride.">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1d2330;
+    --muted: #5b6474;
+    --border: #e2e5eb;
+    --accent: #2f6fed;
+    --tag-bg: #eef2fb;
+    --tag-text: #33405a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1218;
+      --card: #181c25;
+      --text: #e8ebf2;
+      --muted: #9aa3b2;
+      --border: #2a3040;
+      --accent: #7aa7ff;
+      --tag-bg: #222937;
+      --tag-text: #c9d3e6;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 56px 20px 40px; }
+  header h1 { font-size: 2.2rem; margin: 0 0 8px; }
+  header p { color: var(--muted); margin: 0; font-size: 1.05rem; max-width: 660px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 18px;
+    margin-top: 36px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 0, 0, .08); }
+  .card h2 { font-size: 1.2rem; margin: 0 0 2px; }
+  .tagline { color: var(--accent); font-weight: 600; font-size: .92rem; margin: 0 0 10px; }
+  .desc { color: var(--muted); font-size: .95rem; margin: 0 0 16px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: auto 0 16px; }
+  .tag {
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: .78rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .link { font-weight: 600; color: var(--accent); text-decoration: none; font-size: .95rem; }
+  .link:hover { text-decoration: underline; }
+  footer { margin-top: 48px; color: var(--muted); font-size: .9rem; text-align: center; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>My Projects</h1>
+    <p>Six projects, from a case-management web app to an AI flight-search assistant. Each one links to its repository on GitHub.</p>
+  </header>
+
+  <main class="grid">
+
+    <article class="card">
+      <h2>LexDesk</h2>
+      <p class="tagline">Case management for lawyers</p>
+      <p class="desc">Track cases, court dates and documents in one place, and email clients an automatic reminder before each hearing. Includes case history, exports, and tracking of bounced or blocked reminder emails.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">Flask</span><span class="tag">PostgreSQL</span><span class="tag">Brevo</span><span class="tag">Render</span></div>
+      <a class="link" href="https://github.com/ateekshaykh/LexDesk">View on GitHub →</a>
+    </article>
+
+    <article class="card">
+      <h2>WebSocket Chat</h2>
+      <p class="tagline">Real-time multi-client chat</p>
+      <p class="desc">A room-based chat server built with FastAPI WebSockets. People on the browser client and the Python terminal client can join the same room and chat together. Includes deployment guides for Render and AWS EC2.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">WebSockets</span><span class="tag">JavaScript</span></div>
+      <a class="link" href="https://github.com/ateekshaykh/websocket-demo-chat">View on GitHub →</a>
+    </article>
+
+    <article class="card">
+      <h2>research-agent</h2>
+      <p class="tagline">Autonomous web research assistant</p>
+      <p class="desc">Give it a question and it searches the web, reads the most useful pages, decides whether it needs more information, and writes a report with numbered citations. Runs from the command line or as a Discord <code>/research</code> command.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">OpenAI</span><span class="tag">Function calling</span><span class="tag">Discord.py</span></div>
+      <a class="link" href="https://github.com/ateekshaykh/research-agent">View on GitHub →</a>
+    </article>
+
+    <article class="card">
+      <h2>HabitatIQ</h2>
+      <p class="tagline">Livability scores for Indian cities</p>
+      <p class="desc">Scores 47 Indian cities from 0 to 100 using air quality, safety, education, climate and crowding. Compare cities side by side with charts, see live weather and AQI, and ask questions in plain language.</p>
+      <div class="tags"><span class="tag">Django</span><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">PostgreSQL</span><span class="tag">OpenAI</span></div>
+      <a class="link" href="https://github.com/ateekshaykh/HabitatIQ">View on GitHub →</a>
+    </article>
+
+    <article class="card">
+      <h2>FlyScout</h2>
+      <p class="tagline">AI flight-search assistant</p>
+      <p class="desc">Chat about a trip in plain language and get real Google Flights results as cards with airline logos and live prices. Each result links to the seller's own site to book. Saved preferences such as stops, cabin class and budget are remembered.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">OpenAI Agents SDK</span><span class="tag">React</span><span class="tag">PostgreSQL</span></div>
+      <a class="link" href="https://github.com/ateekshaykh/FlyScout">View on GitHub →</a>
+    </article>
+
+    <article class="card">
+      <h2>Stride</h2>
+      <p class="tagline">Web page performance and AI-search audit</p>
+      <p class="desc">Audits a page for speed, Core Web Vitals, SEO, accessibility and AI-search readiness, then has AI write prioritized fixes. It can compare sites, track URLs on a schedule with alerts, and answer questions about past reports.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">Flask</span><span class="tag">Playwright</span><span class="tag">OpenAI</span><span class="tag">PageSpeed API</span></div>
+      <a class="link" href="https://github.com/ateekshaykh/stride">View on GitHub →</a>
+    </article>
+
+  </main>
+
+  <footer>
+    More on <a href="https://github.com/ateekshaykh">GitHub</a>
+  </footer>
+</div>
+</body>
+</html>
