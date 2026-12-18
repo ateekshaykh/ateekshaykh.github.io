@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How we used TypeSafe's Jev to make two small apps smarter</title>
-<meta name="description" content="How HabitatIQ and Stride use TypeSafe AI's Jev decision model, and the guardrails that keep it honest.">
+<title>How we used TypeSafe's Jev in two small apps</title>
+<meta name="description" content="How HabitatIQ and Stride use TypeSafe AI's Jev decision model, and the limits we put on it.">
 <style>
   :root {
     --bg: #f6f7f9;
@@ -58,21 +58,21 @@
   <a class="back" href="../">← Back to projects</a>
 
   <article>
-    <h1>How we used TypeSafe's Jev to make two small apps smarter</h1>
-    <p class="lede">One decision model, two projects, and the guardrails that kept it honest.</p>
+    <h1>How we used TypeSafe's Jev in two small apps</h1>
+    <p class="lede">One decision model, two projects, and the limits we put on it.</p>
 
     <p>Most of HabitatIQ and Stride is ordinary code: scoring, rules, and a lot of tests. Each app had one place where rules alone were brittle, and in both we used TypeSafe AI's Jev model there. This post covers what Jev does, where we put it in each project, and the limits we set so the apps still work when it is wrong or unreachable.</p>
 
     <h2>What Jev is</h2>
 
-    <p>Jev is a decision model, not a text generator. We never ask it to write anything. We send a message or a statement along with a few fixed questions, and it answers with probabilities. Our code uses two kinds of question:</p>
+    <p>Jev is a decision model, and we never ask it to write anything. We send a message or a statement along with a few fixed questions, and it answers with probabilities. Our code uses two kinds of question:</p>
 
     <ul>
-      <li><strong>Choice questions</strong>, where Jev picks one option from a list.</li>
-      <li><strong>Yes/no questions</strong>, where Jev gives a probability from 0 to 1 that the statement is true.</li>
+      <li>Choice questions, where Jev picks one option from a list.</li>
+      <li>Yes/no questions, where Jev gives a probability from 0 to 1 that the statement is true.</li>
     </ul>
 
-    <p>Fixed answers are easy to act on. Our code uses an answer only when Jev is confident enough.</p>
+    <p>Fixed answers are easy to act on, and our code uses one only when Jev is confident enough.</p>
 
     <h2>HabitatIQ: understanding chat messages</h2>
 
@@ -81,9 +81,9 @@
     <p>When <code>JEV_ENABLED</code> is on, each message goes to Jev with three questions:</p>
 
     <ol>
-      <li><strong>Intent:</strong> is the visitor asking for a recommendation, a comparison, details about one city, or something general?</li>
-      <li><strong>Metric:</strong> which quality matters most: air quality, safety, education, crowding, climate, or overall livability?</li>
-      <li><strong>Follow-up:</strong> does the message refer to cities already discussed, without naming them?</li>
+      <li>Intent: is the visitor asking for a recommendation, a comparison, details about one city, or something general?</li>
+      <li>Metric: which quality matters most (air quality, safety, education, crowding, climate, or overall livability)?</li>
+      <li>Follow-up: does the message refer to cities already discussed, without naming them?</li>
     </ol>
 
     <p>The built-in rules still do the work. Jev's answers are used only when they clear a threshold: 67% or more for a choice, and 70% or more (or 30% or less) for a yes/no answer. Anything in between is ignored, and the rules decide as they did before.</p>
@@ -100,11 +100,11 @@
 
     <p>Some decisions stayed with the code. Jev can find a follow-up, but it cannot start a "which city?" clarification on its own. A request for new suggestions is not treated as a follow-up unless the wording says so.</p>
 
-    <p>We also wrote <code>scripts/compare_jev.py</code> to run the same messages through the rules, OpenAI, and Jev. The repository does not record results yet. The messages in the script are made up, and the script itself warns that a test set written by one person favours that person's habits. We want to measure again with real visitor wording before making any accuracy claim.</p>
+    <p>We also wrote <code>scripts/compare_jev.py</code> to run the same messages through the rules, OpenAI, and Jev. The repository does not record results yet. The messages in the script are made up, and the script itself warns that a test set written by one person favours that person's habits. We want to measure with real visitor wording before making any accuracy claim.</p>
 
     <h2>Stride: checking whether a page answers its question</h2>
 
-    <p>Stride audits web pages for performance, SEO, and AI-search readiness. One check, "Direct-answer content", asks whether the opening of a page says plainly what the page is about. It follows the common advice that AI answer engines favour pages that open with a direct answer.</p>
+    <p>Stride audits web pages for performance, SEO, and AI-search readiness. One check, "Direct-answer content", asks whether the opening of a page says plainly what the page is about.</p>
 
     <p>The earlier version counted words and expected 20 to 60 words in the opening. That is a fair proxy, but it cannot tell a clear opening from a vague one of the right length. So we asked Jev:</p>
 
@@ -114,7 +114,7 @@
       <li>At 70% or more the check passes. At 30% or less it fails. In between it warns.</li>
     </ul>
 
-    <p>Those thresholds are TypeSafe's suggested starting points. Our code notes they are not yet tuned on real pages, so we treat them as a starting point, not a verdict.</p>
+    <p>Those thresholds are TypeSafe's suggested starting points. Our code notes they are not yet tuned on real pages, so we treat them as provisional.</p>
 
     <p>The check falls back to the word count when there is no API key, when a call fails, or when the daily or monthly cap is reached. An analysis does not fail because Jev is missing or unreachable.</p>
 
@@ -122,17 +122,17 @@
 
     <p><strong>Privacy.</strong> Stride sends the title and opening paragraphs of every analysed page to TypeSafe, including competitor pages that users add. The privacy policy names TypeSafe only when a key is configured.</p>
 
-    <p><code>scripts/demo_jev.py</code> shows the check both ways on four sample pages, which is the quickest way to see the difference for yourself.</p>
+    <p><code>scripts/demo_jev.py</code> shows the check both ways on four sample pages, which is the quickest way to see the difference.</p>
 
     <h2>What we would tell another team</h2>
 
     <ol>
-      <li><strong>Ask models closed questions.</strong> Fixed answers and thresholds are easier to act on and to test than free text.</li>
-      <li><strong>Keep the old behaviour as the fallback, and test it.</strong> Both apps still work with Jev switched off or down.</li>
-      <li><strong>Pin the model version.</strong> Our thresholds were set for one model. Changing the model means checking them again.</li>
-      <li><strong>Send the minimum.</strong> Send only what the decision needs, and say so in your privacy policy.</li>
-      <li><strong>Set a spending cap before you need one.</strong></li>
-      <li><strong>Measure with other people's wording.</strong> Our own test messages flatter our own habits.</li>
+      <li>Ask models closed questions. Fixed answers and thresholds are easier to act on and to test than free text.</li>
+      <li>Keep the old behaviour as the fallback, and test it. Both apps still work with Jev switched off or down.</li>
+      <li>Pin the model version. Our thresholds were set for one model. Changing the model means checking them again.</li>
+      <li>Send the minimum. Send only what the decision needs, and say so in your privacy policy.</li>
+      <li>Set a spending cap before you need one.</li>
+      <li>Measure with other people's wording. Our own test messages flatter our own habits.</li>
     </ol>
 
     <h2>Still open</h2>
@@ -142,7 +142,7 @@
       <li>HabitatIQ's comparison results are not yet recorded in the repository.</li>
     </ul>
 
-    <p>Jev does not run either app. It answers the small questions that rules handled badly, and the code decides what to do with each answer.</p>
+    <p>Neither app depends on Jev. It answers the small questions that rules handled badly, and the code decides what to do with each answer.</p>
   </article>
 </div>
 </body>
