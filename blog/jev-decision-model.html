@@ -55,6 +55,81 @@
   figure.diagram picture { display: block; }
   figure.diagram img { display: block; width: 100%; max-width: 680px; height: auto; margin: 0 auto; }
   figure.diagram figcaption { color: var(--muted); font-size: .92rem; text-align: center; margin-top: 12px; }
+  /* Animated request flows. */
+  .flow {
+    --jev: #2f6fed; --jev-tint: rgba(47,111,237,.10);
+    --llm: #b45309; --llm-tint: rgba(180,83,9,.10);
+    --motion-fast: 160ms; --motion-step: 480ms; --motion-hold: 1000ms; --motion-total: 8000ms;
+    --motion-ease: cubic-bezier(.2,.8,.2,1);
+  }
+  @media (prefers-color-scheme: dark) {
+    .flow { --jev: #7aa7ff; --jev-tint: rgba(122,167,255,.14); --llm: #f0a35e; --llm-tint: rgba(240,163,94,.14); }
+  }
+  .flow .diagram-container { max-width: 560px; margin: 0 auto; overflow-x: auto; }
+  .flow svg { display: block; width: 100%; min-width: 440px; height: auto; }
+  .flow .paper { fill: var(--bg); } .flow .card { fill: var(--card); }
+  .flow .t-ink { fill: var(--text); } .flow .t-muted { fill: var(--muted); }
+  .flow .t-jev { fill: var(--jev); } .flow .t-llm { fill: var(--llm); }
+  .flow .s-plain { stroke: var(--text); } .flow .s-muted, .flow .s-rule { stroke: var(--muted); } .flow .f-muted { fill: var(--muted); }
+  .flow .s-jev { stroke: var(--jev); } .flow .s-llm { stroke: var(--llm); }
+  .flow .tint-jev { fill: var(--jev-tint); } .flow .tint-llm { fill: var(--llm-tint); }
+  .flow .flow-dot { fill: var(--text); opacity: 0; pointer-events: none; }
+
+  /* The source is the finished diagram; only a working script dims steps that have not played yet. */
+  .motion-ready [data-motion-item] {
+    opacity: .12;
+    transition: opacity var(--motion-step) var(--motion-ease), transform var(--motion-step) var(--motion-ease);
+  }
+  .motion-ready [data-motion-item].is-visible,
+  .motion-ready[data-frame="end"] [data-motion-item],
+  .motion-ready[data-frame="static"] [data-motion-item] { opacity: 1; }
+  .motion-ready[data-frame="start"] .flow-dot { opacity: 0; }
+  .motion-ready[data-frame="step"] .is-current .box { stroke-width: 3; }
+  #habitatiq-flow[data-step-current="2"] .flow-dot { transform: translateY(96px); }
+  #habitatiq-flow[data-step-current="3"] .flow-dot { transform: translateY(212px); }
+  #habitatiq-flow[data-step-current="4"] .flow-dot { transform: translateY(212px); }
+  #habitatiq-flow[data-step-current="5"] .flow-dot { transform: translateY(336px); }
+  #habitatiq-flow[data-step-current="6"] .flow-dot { transform: translateY(432px); }
+  #habitatiq-flow[data-step-current="7"] .flow-dot { transform: translateY(544px); }
+  #stride-flow[data-step-current="2"] .flow-dot { transform: translateY(96px); }
+  #stride-flow[data-step-current="3"] .flow-dot { transform: translateY(192px); }
+  #stride-flow[data-step-current="4"] .flow-dot { transform: translateY(192px); }
+  #stride-flow[data-step-current="5"] .flow-dot { transform: translateY(304px); }
+  #stride-flow[data-step-current="6"] .flow-dot { transform: translateY(400px); }
+  #stride-flow[data-step-current="7"] .flow-dot { transform: translateY(496px); }
+  #stride-flow[data-step-current="8"] .flow-dot { transform: translateY(608px); }
+  [data-motion-controls] { display: none; align-items: center; flex-wrap: wrap; gap: 8px; max-width: 560px; margin: 12px auto 0; }
+  .motion-ready [data-motion-controls] { display: flex; }
+  [data-motion-controls][hidden] { display: none !important; }
+  [data-motion-controls] button {
+    min-width: 44px; min-height: 44px; padding: 8px 12px;
+    border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text); background: var(--card); font: 600 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer;
+  }
+  [data-motion-controls] button:hover { border-color: var(--accent); }
+  [data-motion-controls] button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [data-motion-controls] button:disabled { cursor: not-allowed; opacity: .45; }
+  [data-motion-status-visible] { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  html[data-motion="static"] [data-motion-controls], html[data-motion="static"] [data-motion-decorative],
+  html[data-motion="step"] [data-motion-controls] { display: none !important; }
+  html[data-motion="static"] [data-motion-item] { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
+  html[data-motion="step"] [data-motion-item] { animation: none !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important; transition-duration: .001ms !important;
+    }
+    [data-motion-item] { opacity: 1 !important; transform: none !important; }
+    [data-motion-decorative] { display: none !important; }
+    [data-motion-controls] { display: none !important; }
+  }
+  @media print {
+    .flow .diagram-container { overflow-x: visible; }
+    .flow svg { min-width: 0; }
+    [data-motion-controls], [data-motion-decorative] { display: none !important; }
+    [data-motion-item] { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -100,6 +175,96 @@
 
     <p>The built-in rules still do the work. Jev's answers are used only when they clear a threshold: 67% or more for a choice, and 70% or more (or 30% or less) for a yes/no answer. Anything in between is ignored, and the rules decide as they did before.</p>
 
+    <figure class="diagram flow" id="habitatiq-flow" data-motion-root data-motion-mode="step" data-step-count="7" data-step-current="7" data-frame="static" data-static-frame="complete" aria-label="HabitatIQ request flow">
+      <div class="diagram-container">
+      <svg viewBox="0 0 528 708" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="habitatiq-flow-title habitatiq-flow-desc">
+        <title id="habitatiq-flow-title">How a HabitatIQ chat message becomes a reply</title>
+        <desc id="habitatiq-flow-desc">A chat message goes to Jev, which reads its intent, metric and whether it is a follow-up. When Jev is sure, the keyword rules and the separate OpenAI call that sorted the intent are skipped. The city data is fetched, OpenAI writes the reply, and the visitor gets it with a city card. LLM calls for this message drop from two to one.</desc>
+        <defs>
+          <marker id="habitatiq-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="f-muted" points="0 0, 8 3, 0 6" fill="#5b6474"/></marker>
+        </defs>
+        <rect class="paper" width="528" height="708" fill="#f6f7f9"/>
+        <path class="s-muted" d="M152 84 V123" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#habitatiq-flow-arrow)"/>
+        <path class="s-muted" d="M152 196 V239" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#habitatiq-flow-arrow)"/>
+        <path class="s-muted" d="M152 328 V363" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#habitatiq-flow-arrow)"/>
+        <path class="s-muted" d="M152 420 V459" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#habitatiq-flow-arrow)"/>
+        <path class="s-muted" d="M152 532 V571" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#habitatiq-flow-arrow)"/>
+        <path class="s-muted" d="M236 284 H335" fill="none" stroke="#5b6474" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#habitatiq-flow-arrow)"/>
+        <path class="s-muted" d="M424 312 V355" fill="none" stroke="#5b6474" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#habitatiq-flow-arrow)"/>
+        <path class="s-muted" d="M336 392 H289" fill="none" stroke="#5b6474" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#habitatiq-flow-arrow)"/>
+        <rect class="paper" x="166" y="338" width="28" height="16" rx="2" fill="#f6f7f9"/><text class="t-muted" x="180" y="350" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">YES</text>
+        <rect class="paper" x="274" y="260" width="24" height="16" rx="2" fill="#f6f7f9"/><text class="t-muted" x="286" y="272" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">NO</text>
+        <circle data-motion-item data-step="1" data-motion-decorative aria-hidden="true" focusable="false" class="flow-dot" cx="152" cy="14" r="6" fill="#1d2330"/>
+        <g data-motion-item data-step="1" aria-label="The visitor sends a follow-up message">
+          <rect class="card" x="16" y="28" width="272" height="56" rx="6" fill="#ffffff"/>
+          <rect class="box s-plain" x="16" y="28" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
+          <text class="t-ink" x="152" y="53" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">“And the pollution there?”</text>
+          <text class="t-muted" x="152" y="72" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">visitor, after asking about Pune</text>
+        </g>
+        <g data-motion-item data-step="2" aria-label="Jev reads intent, metric and follow-up">
+          <rect class="card" x="16" y="124" width="272" height="72" rx="6" fill="#ffffff"/><rect class="tint-jev" x="16" y="124" width="272" height="72" rx="6" fill="rgba(47,111,237,0.10)"/>
+          <rect class="box s-jev" x="16" y="124" width="272" height="72" rx="6" fill="none" stroke="#2f6fed" stroke-width="1.2"/>
+          <text class="t-jev" x="152" y="144" text-anchor="middle" fill="#2f6fed" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.08em">JEV</text>
+          <text class="t-ink" x="152" y="166" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Jev reads the message</text>
+          <text class="t-muted" x="152" y="185" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">intent · metric · follow-up?</text>
+        </g>
+        <g data-motion-item data-step="3" aria-label="The code checks whether Jev is sure enough"><path class="card box s-plain" d="M152 240 L236 284 L152 328 L68 284 Z" fill="#ffffff" stroke="#1d2330" stroke-width="1.2"/><text class="t-ink" x="152" y="289" text-anchor="middle" fill="#1d2330" font-size="15" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Sure enough?</text></g>
+        <g data-motion-item data-step="4" aria-label="Keyword rules are skipped">
+          <text class="t-muted" x="424" y="240" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">SKIPPED IF JEV IS SURE</text>
+          <rect class="card" x="336" y="256" width="176" height="56" rx="6" fill="#ffffff"/>
+          <rect class="box s-plain" x="336" y="256" width="176" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2" stroke-dasharray="4,3"/>
+          <text class="t-ink" x="424" y="281" text-anchor="middle" fill="#1d2330" font-size="15" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600" text-decoration="line-through">Keyword rules</text>
+          <text class="t-muted" x="424" y="300" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">decide, as before Jev</text>
+        </g>
+        <g data-motion-item data-step="4" aria-label="The OpenAI call that sorted the intent is skipped">
+          <rect class="card" x="336" y="356" width="176" height="72" rx="6" fill="#ffffff"/>
+          <rect class="box s-llm" x="336" y="356" width="176" height="72" rx="6" fill="none" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4,3"/>
+          <text class="t-llm" x="424" y="376" text-anchor="middle" fill="#b45309" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.08em">LLM CALL</text>
+          <text class="t-ink" x="424" y="398" text-anchor="middle" fill="#1d2330" font-size="15" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600" text-decoration="line-through">OpenAI sorts intent</text>
+          <text class="t-muted" x="424" y="417" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">if rules can’t tell</text>
+        </g>
+        <g data-motion-item data-step="5" aria-label="The city data is fetched">
+          <rect class="card" x="16" y="364" width="272" height="56" rx="6" fill="#ffffff"/>
+          <rect class="box s-plain" x="16" y="364" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
+          <text class="t-ink" x="152" y="389" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Fetch the city data</text>
+          <text class="t-muted" x="152" y="408" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">from the PostgreSQL database</text>
+        </g>
+        <g data-motion-item data-step="6" aria-label="OpenAI writes the reply">
+          <rect class="card" x="16" y="460" width="272" height="72" rx="6" fill="#ffffff"/><rect class="tint-llm" x="16" y="460" width="272" height="72" rx="6" fill="rgba(180,83,9,0.10)"/>
+          <rect class="box s-llm" x="16" y="460" width="272" height="72" rx="6" fill="none" stroke="#b45309" stroke-width="1.2"/>
+          <text class="t-llm" x="152" y="480" text-anchor="middle" fill="#b45309" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.08em">LLM CALL</text>
+          <text class="t-ink" x="152" y="502" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">OpenAI writes the reply</text>
+          <text class="t-muted" x="152" y="521" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">using the city data</text>
+        </g>
+        <g data-motion-item data-step="7" aria-label="The visitor gets the reply">
+          <rect class="card" x="16" y="572" width="272" height="56" rx="6" fill="#ffffff"/>
+          <rect class="box s-plain" x="16" y="572" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
+          <text class="t-ink" x="152" y="597" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Reply with Pune’s city card</text>
+          <text class="t-muted" x="152" y="616" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">what the visitor sees</text>
+        </g>
+        <g data-motion-item data-step="7" aria-label="LLM calls for this message drop from two to one"><text class="t-llm" x="424" y="580" text-anchor="middle" fill="#b45309" font-size="32" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="700">2 → 1</text><text class="t-ink" x="424" y="604" text-anchor="middle" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">LLM calls for this message</text></g>
+        <line class="s-rule" x1="16" y1="660" x2="512" y2="660" stroke="#5b6474" stroke-opacity="0.3" stroke-width="0.8"/>
+        <rect class="s-jev tint-jev" x="16" y="676" width="20" height="14" rx="3" fill="rgba(47,111,237,0.10)" stroke="#2f6fed" stroke-width="1.2"/>
+        <text class="t-ink" x="44" y="688" text-anchor="start" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Jev</text>
+        <rect class="s-llm tint-llm" x="96" y="676" width="20" height="14" rx="3" fill="rgba(180,83,9,0.10)" stroke="#b45309" stroke-width="1.2"/>
+        <text class="t-ink" x="124" y="688" text-anchor="start" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">LLM call</text>
+        <rect class="s-llm" x="216" y="676" width="20" height="14" rx="3" fill="none" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <text class="t-ink" x="244" y="688" text-anchor="start" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">LLM call Jev replaces</text>
+      </svg>
+      </div>
+      <div data-motion-controls role="group" aria-label="Playback controls: HabitatIQ request flow">
+        <button type="button" data-motion-action="prev">Previous</button>
+        <button type="button" data-motion-action="play" aria-pressed="false">Play</button>
+        <button type="button" data-motion-action="pause" aria-pressed="true">Pause</button>
+        <button type="button" data-motion-action="next">Next</button>
+        <button type="button" data-motion-action="replay">Replay</button>
+        <span data-motion-status-visible aria-hidden="true">Step <span data-motion-step-label>7</span> of 7</span>
+      </div>
+      <p class="sr-only" data-motion-status role="status" aria-live="polite" aria-atomic="true"></p>
+      <noscript><p>Playback needs JavaScript. The complete diagram is shown above.</p></noscript>
+      <figcaption>HabitatIQ with Jev on. Blue is Jev, orange is a call to OpenAI. When Jev is sure, the separate call that sorted the intent (dashed) is skipped. OpenAI still writes the reply.</figcaption>
+    </figure>
+
     <p>We added some limits on purpose:</p>
 
     <ul>
@@ -130,6 +295,98 @@
 
     <p>The check falls back to the word count when there is no API key, when a call fails, or when the daily or monthly cap is reached. An analysis does not fail because Jev is missing or unreachable.</p>
 
+    <figure class="diagram flow" id="stride-flow" data-motion-root data-motion-mode="step" data-step-count="8" data-step-current="8" data-frame="static" data-static-frame="complete" aria-label="Stride request flow">
+      <div class="diagram-container">
+      <svg viewBox="0 0 528 772" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="stride-flow-title stride-flow-desc">
+        <title id="stride-flow-title">How Stride audits a page</title>
+        <desc id="stride-flow-desc">A URL is loaded and its title and opening paragraphs go to Jev, which judges whether the opening says what the page is about. The old word count runs only if Jev gives no answer. The verdict joins the other checks, OpenAI writes the fixes, and the user gets the report. Stride made one LLM call per audit before Jev and still makes one.</desc>
+        <defs>
+          <marker id="stride-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="f-muted" points="0 0, 8 3, 0 6" fill="#5b6474"/></marker>
+        </defs>
+        <rect class="paper" width="528" height="772" fill="#f6f7f9"/>
+        <path class="s-muted" d="M152 84 V123" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
+        <path class="s-muted" d="M152 180 V219" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
+        <path class="s-muted" d="M152 292 V331" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
+        <path class="s-muted" d="M152 388 V427" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
+        <path class="s-muted" d="M152 484 V523" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
+        <path class="s-muted" d="M152 596 V635" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
+        <path class="s-muted" d="M288 256 H335" fill="none" stroke="#5b6474" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#stride-flow-arrow)"/>
+        <path class="s-muted" d="M424 284 V352 Q424 360 416 360 H289" fill="none" stroke="#5b6474" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#stride-flow-arrow)"/>
+        <circle data-motion-item data-step="1" data-motion-decorative aria-hidden="true" focusable="false" class="flow-dot" cx="152" cy="14" r="6" fill="#1d2330"/>
+        <g data-motion-item data-step="1" aria-label="The user enters a URL">
+          <rect class="card" x="16" y="28" width="272" height="56" rx="6" fill="#ffffff"/>
+          <rect class="box s-plain" x="16" y="28" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
+          <text class="t-ink" x="152" y="53" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">A page to audit</text>
+          <text class="t-muted" x="152" y="72" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">the URL the user enters</text>
+        </g>
+        <g data-motion-item data-step="2" aria-label="Stride loads the page">
+          <rect class="card" x="16" y="124" width="272" height="56" rx="6" fill="#ffffff"/>
+          <rect class="box s-plain" x="16" y="124" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
+          <text class="t-ink" x="152" y="149" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Load the page</text>
+          <text class="t-muted" x="152" y="168" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">title + opening paragraphs</text>
+        </g>
+        <g data-motion-item data-step="3" aria-label="Jev judges whether the opening says what the page is about">
+          <rect class="card" x="16" y="220" width="272" height="72" rx="6" fill="#ffffff"/><rect class="tint-jev" x="16" y="220" width="272" height="72" rx="6" fill="rgba(47,111,237,0.10)"/>
+          <rect class="box s-jev" x="16" y="220" width="272" height="72" rx="6" fill="none" stroke="#2f6fed" stroke-width="1.2"/>
+          <text class="t-jev" x="152" y="240" text-anchor="middle" fill="#2f6fed" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.08em">JEV</text>
+          <text class="t-ink" x="152" y="262" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Jev judges the opening</text>
+          <text class="t-muted" x="152" y="281" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">does it say what the page is?</text>
+        </g>
+        <g data-motion-item data-step="4" aria-label="The old word count is skipped">
+          <text class="t-muted" x="424" y="212" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">ONLY IF NO JEV ANSWER</text>
+          <rect class="card" x="336" y="228" width="176" height="56" rx="6" fill="#ffffff"/>
+          <rect class="box s-plain" x="336" y="228" width="176" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2" stroke-dasharray="4,3"/>
+          <text class="t-ink" x="424" y="253" text-anchor="middle" fill="#1d2330" font-size="15" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600" text-decoration="line-through">Count the words</text>
+          <text class="t-muted" x="424" y="272" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">20 to 60 words = pass</text>
+        </g>
+        <g data-motion-item data-step="5" aria-label="The probability becomes pass, warn or fail">
+          <rect class="card" x="16" y="332" width="272" height="56" rx="6" fill="#ffffff"/>
+          <rect class="box s-plain" x="16" y="332" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
+          <text class="t-ink" x="152" y="357" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Pass, warn or fail</text>
+          <text class="t-muted" x="152" y="376" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">70%+ passes, 30% or less fails</text>
+        </g>
+        <g data-motion-item data-step="6" aria-label="The result joins the other checks">
+          <rect class="card" x="16" y="428" width="272" height="56" rx="6" fill="#ffffff"/>
+          <rect class="box s-plain" x="16" y="428" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
+          <text class="t-ink" x="152" y="453" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Score the page</text>
+          <text class="t-muted" x="152" y="472" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">one of 10 AI-search checks</text>
+        </g>
+        <g data-motion-item data-step="7" aria-label="OpenAI writes the fixes">
+          <rect class="card" x="16" y="524" width="272" height="72" rx="6" fill="#ffffff"/><rect class="tint-llm" x="16" y="524" width="272" height="72" rx="6" fill="rgba(180,83,9,0.10)"/>
+          <rect class="box s-llm" x="16" y="524" width="272" height="72" rx="6" fill="none" stroke="#b45309" stroke-width="1.2"/>
+          <text class="t-llm" x="152" y="544" text-anchor="middle" fill="#b45309" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.08em">LLM CALL</text>
+          <text class="t-ink" x="152" y="566" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">OpenAI writes the fixes</text>
+          <text class="t-muted" x="152" y="585" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">from all the check results</text>
+        </g>
+        <g data-motion-item data-step="8" aria-label="The user gets the report">
+          <rect class="card" x="16" y="636" width="272" height="56" rx="6" fill="#ffffff"/>
+          <rect class="box s-plain" x="16" y="636" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
+          <text class="t-ink" x="152" y="661" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Audit report</text>
+          <text class="t-muted" x="152" y="680" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">scores, checks and ranked fixes</text>
+        </g>
+        <g data-motion-item data-step="8" aria-label="LLM calls per audit stay at one"><text class="t-llm" x="424" y="644" text-anchor="middle" fill="#b45309" font-size="32" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="700">1 → 1</text><text class="t-ink" x="424" y="668" text-anchor="middle" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">LLM calls per audit</text><text class="t-muted" x="424" y="686" text-anchor="middle" fill="#5b6474" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Jev replaced a rule here</text></g>
+        <line class="s-rule" x1="16" y1="724" x2="512" y2="724" stroke="#5b6474" stroke-opacity="0.3" stroke-width="0.8"/>
+        <rect class="s-jev tint-jev" x="16" y="740" width="20" height="14" rx="3" fill="rgba(47,111,237,0.10)" stroke="#2f6fed" stroke-width="1.2"/>
+        <text class="t-ink" x="44" y="752" text-anchor="start" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Jev</text>
+        <rect class="s-llm tint-llm" x="96" y="740" width="20" height="14" rx="3" fill="rgba(180,83,9,0.10)" stroke="#b45309" stroke-width="1.2"/>
+        <text class="t-ink" x="124" y="752" text-anchor="start" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">LLM call</text>
+        <rect class="s-plain" x="216" y="740" width="20" height="14" rx="3" fill="none" stroke="#1d2330" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <text class="t-ink" x="244" y="752" text-anchor="start" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Rule Jev replaces, kept as fallback</text>
+      </svg>
+      </div>
+      <div data-motion-controls role="group" aria-label="Playback controls: Stride request flow">
+        <button type="button" data-motion-action="prev">Previous</button>
+        <button type="button" data-motion-action="play" aria-pressed="false">Play</button>
+        <button type="button" data-motion-action="pause" aria-pressed="true">Pause</button>
+        <button type="button" data-motion-action="next">Next</button>
+        <button type="button" data-motion-action="replay">Replay</button>
+        <span data-motion-status-visible aria-hidden="true">Step <span data-motion-step-label>8</span> of 8</span>
+      </div>
+      <p class="sr-only" data-motion-status role="status" aria-live="polite" aria-atomic="true"></p>
+      <noscript><p>Playback needs JavaScript. The complete diagram is shown above.</p></noscript>
+      <figcaption>Stride with Jev on. Here Jev (blue) took over from a word count, which now runs only when Jev gives no answer. The one OpenAI call (orange) was there before and still writes the fixes.</figcaption>
+    </figure>
+
     <p><strong>Spend caps.</strong> <code>TYPESAFE_CALLS_PER_DAY</code> and <code>TYPESAFE_CALLS_PER_MONTH</code> set one global budget shared by all users. While adding them we hit a bug where the cap checks failed on worker threads with "Working outside of application context", which broke any analysis once a cap was set. We fixed it in the same change.</p>
 
     <p><strong>Privacy.</strong> Stride sends the title and opening paragraphs of every analysed page to TypeSafe, including competitor pages that users add. The privacy policy names TypeSafe only when a key is configured.</p>
@@ -157,5 +414,214 @@
     <p>Neither app depends on Jev. It answers the small questions that rules handled badly, and the code decides what to do with each answer.</p>
   </article>
 </div>
+<!-- Diagram playback from diagram-design, MIT License, Copyright (c) 2025 Cathryn Lavery: https://github.com/cathrynlavery/diagram-design -->
+<script data-diagram-controls>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const staticOverride = params.get('motion') === 'static' || document.documentElement.dataset.motion === 'static';
+      const requestedStep = params.get('step');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      document.fonts.ready.then(() => { document.documentElement.dataset.fontsReady = 'true'; });
+
+      document.querySelectorAll('[data-motion-root]').forEach((root) => {
+        const count = Number(root.dataset.stepCount);
+        const hold = parseFloat(getComputedStyle(root).getPropertyValue('--motion-hold')) || 720;
+        const parsedStep = requestedStep !== null && /^\d+$/.test(requestedStep) ? Number(requestedStep) : null;
+        const exactStep = params.get('motion') === 'step' && Number.isSafeInteger(parsedStep) && parsedStep >= 0 && parsedStep <= count ? parsedStep : null;
+        const items = [...root.querySelectorAll('[data-motion-item]')];
+        const labels = Array.from({ length: count + 1 }, (_, index) => index === 0
+          ? 'Ready'
+          : items.filter((item) => !item.hasAttribute('data-motion-decorative') && Number(item.dataset.step) === index)
+              .map((item) => item.getAttribute('aria-label')).join('; '));
+        const controls = root.querySelector('[data-motion-controls]');
+        const status = root.querySelector('[data-motion-status]');
+        const visibleStep = root.querySelector('[data-motion-step-label]');
+        let step = count;
+        let timer = 0;
+        let playing = false;
+        let stepBeforeReduce = 0;
+        let resumeAfterReduce = root.dataset.motionMode === 'reveal';
+
+        const buttons = (action) => controls.querySelector(`[data-motion-action="${action}"]`);
+        const clearClock = () => { window.clearTimeout(timer); timer = 0; };
+        const announce = () => { status.textContent = `Step ${step} of ${count}: ${labels[step] || 'Complete'}`; };
+        const setControlsAvailable = (available) => {
+          controls.hidden = !available;
+          controls.setAttribute('aria-hidden', String(!available));
+          controls.dataset.playbackDisabled = String(!available);
+          controls.querySelectorAll('button').forEach((control) => { control.disabled = !available; });
+        };
+
+        function render(next, userInitiated = false) {
+          step = Math.max(0, Math.min(count, next));
+          root.dataset.stepCurrent = String(step);
+          root.dataset.frame = step === count ? 'end' : step === 0 ? 'start' : 'step';
+          items.forEach((item) => {
+            const itemStep = Number(item.dataset.step);
+            item.classList.toggle('is-visible', itemStep <= step);
+            item.classList.toggle('is-current', itemStep === step);
+          });
+          if (visibleStep) visibleStep.textContent = String(step);
+          const unavailable = controls.dataset.playbackDisabled === 'true';
+          buttons('prev').disabled = unavailable || step === 0;
+          buttons('next').disabled = unavailable || step === count;
+          if (userInitiated) announce();
+        }
+
+        function pause(userInitiated = false) {
+          clearClock();
+          playing = false;
+          root.classList.remove('is-playing');
+          buttons('play').setAttribute('aria-pressed', 'false');
+          buttons('pause').setAttribute('aria-pressed', 'true');
+          if (userInitiated) status.textContent = `Paused at step ${step} of ${count}`;
+        }
+
+        function finish() {
+          pause(false);
+          root.dataset.frame = 'end';
+          status.textContent = `Complete · step ${count} of ${count}`;
+        }
+
+        function tick() {
+          if (!playing) return;
+          if (step >= count) { finish(); return; }
+          render(step + 1, false);
+          if (step >= count) { finish(); return; }
+          timer = window.setTimeout(tick, hold);
+        }
+
+        function play(fromStart = false, userInitiated = false) {
+          clearClock();
+          if (fromStart || step >= count) render(0, userInitiated);
+          playing = true;
+          root.classList.add('is-playing');
+          buttons('play').setAttribute('aria-pressed', 'true');
+          buttons('pause').setAttribute('aria-pressed', 'false');
+          timer = window.setTimeout(tick, hold);
+        }
+
+        controls.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-motion-action]');
+          if (!button) return;
+          const action = button.dataset.motionAction;
+          if (action === 'play') play(false, true);
+          if (action === 'pause') pause(true);
+          if (action === 'replay') play(true, true);
+          if (action === 'prev') { pause(false); render(step - 1, true); }
+          if (action === 'next') { pause(false); render(step + 1, true); }
+        });
+
+        root.addEventListener('keydown', (event) => {
+          if (event.target.matches('input, textarea, select, a[href]')) return;
+          const keys = { ArrowLeft: step - 1, ArrowRight: step + 1, Home: 0, End: count };
+          if (event.code === 'Space' && !event.target.closest('button')) {
+            event.preventDefault();
+            playing ? pause(true) : play(false, true);
+            return;
+          }
+          if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === 'r') {
+            event.preventDefault();
+            play(true, true);
+            return;
+          }
+          if (!(event.key in keys)) return;
+          event.preventDefault();
+          pause(false);
+          render(keys[event.key], true);
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden' && playing) pause(false);
+        });
+        reduce.addEventListener('change', (event) => {
+          if (event.matches && root.dataset.motionState !== 'reduced') {
+            stepBeforeReduce = step;
+            resumeAfterReduce = playing;
+          }
+          pause(false);
+          if (event.matches) {
+            setControlsAvailable(false);
+            render(count, false);
+            root.dataset.frame = 'static';
+            root.dataset.motionState = 'reduced';
+            status.textContent = 'Reduced motion · complete static frame · playback controls unavailable';
+          } else if (staticOverride || root.dataset.motionMode === 'none') {
+            setControlsAvailable(false);
+            render(count, false);
+            root.dataset.frame = 'static';
+            root.dataset.motionState = 'static';
+            status.textContent = 'Static frame · complete diagram · playback controls unavailable';
+          } else {
+            delete root.dataset.motionState;
+            if (exactStep !== null) {
+              setControlsAvailable(false);
+              render(exactStep, false);
+              root.dataset.frame = 'step';
+              root.dataset.motionState = 'test';
+              status.textContent = `Test frame · step ${step} of ${count} · playback controls unavailable`;
+            } else {
+              setControlsAvailable(true);
+              render(stepBeforeReduce, false);
+              status.textContent = `Ready · step ${step} of ${count}`;
+              if (resumeAfterReduce && root.dataset.motionMode === 'reveal') {
+                play(false, false);
+              }
+            }
+            resumeAfterReduce = false;
+          }
+        });
+
+        if (staticOverride) {
+          document.documentElement.dataset.motion = 'static';
+          pause(false);
+          setControlsAvailable(false);
+          render(count, false);
+          root.dataset.frame = 'static';
+          root.dataset.motionState = 'static';
+          status.textContent = 'Static frame · complete diagram · playback controls unavailable';
+        } else if (reduce.matches || root.dataset.motionMode === 'none') {
+          pause(false);
+          setControlsAvailable(false);
+          render(count, false);
+          root.dataset.frame = 'static';
+          root.dataset.motionState = reduce.matches ? 'reduced' : 'static';
+          status.textContent = reduce.matches
+            ? 'Reduced motion · complete static frame · playback controls unavailable'
+            : 'Static frame · complete diagram · playback controls unavailable';
+        } else if (exactStep !== null) {
+          document.documentElement.dataset.motion = 'step';
+          pause(false);
+          setControlsAvailable(false);
+          render(exactStep, false);
+          root.dataset.frame = 'step';
+          root.dataset.motionState = 'test';
+          status.textContent = `Test frame · step ${step} of ${count} · playback controls unavailable`;
+        } else if (root.dataset.motionMode === 'reveal') {
+          setControlsAvailable(true);
+          render(0, false);
+          play(false, false);
+        } else {
+          pause(false);
+          setControlsAvailable(true);
+          render(0, false);
+          status.textContent = `Ready · step 0 of ${count}`;
+        }
+        root.classList.add('motion-ready');
+      });
+    })();
+  </script>
+<script>
+    // Play each flow once, when it first scrolls into view. Reduced motion leaves its buttons disabled, so nothing plays.
+    if ('IntersectionObserver' in window) {
+      const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        seen.unobserve(entry.target);
+        const root = entry.target.closest('[data-motion-root]');
+        if (root.dataset.stepCurrent === '0' && !root.classList.contains('is-playing')) root.querySelector('[data-motion-action="play"]').click();
+      }), { rootMargin: '0px 0px -50% 0px' });
+      document.querySelectorAll('[data-motion-root] svg').forEach((svg) => seen.observe(svg));
+    }
+  </script>
 </body>
 </html>
