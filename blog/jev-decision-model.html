@@ -51,6 +51,10 @@
   }
   a { color: var(--accent); }
   footer { margin-top: 48px; color: var(--muted); font-size: .9rem; text-align: center; }
+  figure.diagram { margin: 32px 0 40px; }
+  figure.diagram picture { display: block; }
+  figure.diagram img { display: block; width: 100%; max-width: 680px; height: auto; margin: 0 auto; }
+  figure.diagram figcaption { color: var(--muted); font-size: .92rem; text-align: center; margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -73,6 +77,14 @@
     </ul>
 
     <p>Fixed answers are easy to act on, and our code uses one only when Jev is confident enough.</p>
+
+    <figure class="diagram">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="img/jev-stack-dark.svg">
+        <img src="img/jev-stack-light.svg" alt="Exploded stack. Built-in rules sit at the base, then the Jev model, guardrails, a confidence gate, and the two apps on top. Jev is the highlighted layer.">
+      </picture>
+      <figcaption>Jev is one layer, not the whole stack. If it is off or unreachable, the built-in rules still answer.</figcaption>
+    </figure>
 
     <h2>HabitatIQ: understanding chat messages</h2>
 
