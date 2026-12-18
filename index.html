@@ -68,6 +68,21 @@
   }
   .link { font-weight: 600; color: var(--accent); text-decoration: none; font-size: .95rem; }
   .link:hover { text-decoration: underline; }
+  .blog { margin-top: 48px; }
+  .blog h2 { font-size: 1.3rem; margin: 0 0 14px; }
+  .post {
+    display: block;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    text-decoration: none;
+    color: var(--text);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .post:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 0, 0, .08); }
+  .post-title { display: block; font-weight: 600; font-size: 1.05rem; color: var(--accent); }
+  .post-meta { display: block; color: var(--muted); font-size: .92rem; margin-top: 4px; }
   footer { margin-top: 48px; color: var(--muted); font-size: .9rem; text-align: center; }
   footer a { color: var(--accent); }
 </style>
@@ -130,6 +145,14 @@
     </article>
 
   </main>
+
+  <section class="blog">
+    <h2>Blog</h2>
+    <a class="post" href="blog/jev-decision-model.html">
+      <span class="post-title">How we used TypeSafe's Jev to make two small apps smarter</span>
+      <span class="post-meta">HabitatIQ and Stride · using a decision model, with guardrails</span>
+    </a>
+  </section>
 
   <footer>
     More on <a href="https://github.com/ateekshaykh">GitHub</a>
