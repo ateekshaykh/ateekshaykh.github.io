@@ -140,7 +140,7 @@
     <h1>How we used TypeSafe's Jev in two small apps</h1>
     <p class="lede">One decision model, two projects, and the limits we put on it.</p>
 
-    <p>Most of HabitatIQ and Stride is ordinary code: scoring, rules, and a lot of tests. Each app had one place where rules alone were brittle, and in both we used TypeSafe AI's Jev model there. This post covers what Jev does, where we put it in each project, and the limits we set so the apps still work when it is wrong or unreachable.</p>
+    <p>Most of HabitatIQ and Stride is ordinary code: scoring, rules, and a lot of tests. Each app also has an AI agent, and in both we let TypeSafe AI's Jev model take over the decision steps where rules alone were brittle. This post covers what Jev does, where we put it in each project, and the limits we set so the apps still work when it is wrong or unreachable.</p>
 
     <h2>What Jev is</h2>
 
@@ -163,9 +163,9 @@
 
     <h2>HabitatIQ: understanding chat messages</h2>
 
-    <p>HabitatIQ has a chat where visitors ask things like "Which city has the cleanest air?" Our keyword rules handled direct questions, but they missed follow-ups. "And the pollution there?" means nothing on its own; it depends on the cities discussed a message earlier.</p>
+    <p>HabitatIQ has a chat where visitors ask things like "Which city has the cleanest air?" Before each reply, the chat has to work out what the visitor wants. Keyword rules made that call. They handled direct questions, but they missed follow-ups. "And the pollution there?" means nothing on its own; it depends on the cities discussed a message earlier.</p>
 
-    <p>When <code>JEV_ENABLED</code> is on, each message goes to Jev with three questions:</p>
+    <p>When <code>JEV_ENABLED</code> is on, Jev takes over three of those decisions. Each message goes to it with three questions:</p>
 
     <ol>
       <li>Intent: is the visitor asking for a recommendation, a comparison, details about one city, or something general?</li>
@@ -173,7 +173,7 @@
       <li>Follow-up: does the message refer to cities already discussed, without naming them?</li>
     </ol>
 
-    <p>The built-in rules still do the work. Jev's answers are used only when they clear a threshold: 67% or more for a choice, and 70% or more (or 30% or less) for a yes/no answer. Anything in between is ignored, and the rules decide as they did before.</p>
+    <p>Jev's answer replaces the rule for that step, but only when Jev is sure: 67% or more for a choice, and 70% or more (or 30% or less) for a yes/no answer. An answer in between is ignored. When that happens, or when Jev is off or unreachable, the old rule makes the call.</p>
 
     <figure class="diagram flow" id="habitatiq-flow" data-motion-root data-motion-mode="step" data-step-count="7" data-step-current="7" data-frame="static" data-static-frame="complete" aria-label="HabitatIQ request flow">
       <div class="diagram-container">
@@ -269,13 +269,13 @@
 
     <ul>
       <li>Only the message and up to three previously discussed city names are sent, never the whole conversation.</li>
-      <li>Each call has a three-second timeout. If Jev fails, chat carries on with the rules alone, and a test covers that.</li>
+      <li>Each call has a three-second timeout. If Jev fails, chat falls back to the old rules, and a test covers that.</li>
       <li>It is off by default and never runs during tests.</li>
       <li>The model version is pinned, so a silent update cannot change behaviour.</li>
       <li>The privacy policy says when messages go to TypeSafe.</li>
     </ul>
 
-    <p>Some decisions stayed with the code. Jev can find a follow-up, but it cannot start a "which city?" clarification on its own. A request for new suggestions is not treated as a follow-up unless the wording says so.</p>
+    <p>Some steps are still code. The rules find city names and write the clarifying questions. Jev can find a follow-up, but it cannot start a "which city?" question on its own. A request for new suggestions is not treated as a follow-up unless the wording says so. The reply itself is written by OpenAI when <code>AI_PROVIDER</code> is set to openai and a key is configured, and by the rules otherwise.</p>
 
     <p>We also wrote <code>scripts/compare_jev.py</code> to run the same messages through the rules, OpenAI, and Jev. The repository does not record results yet. The messages in the script are made up, and the script itself warns that a test set written by one person favours that person's habits. We want to measure with real visitor wording before making any accuracy claim.</p>
 
@@ -283,7 +283,7 @@
 
     <p>Stride audits web pages for performance, SEO, and AI-search readiness. One check, "Direct-answer content", asks whether the opening of a page says plainly what the page is about.</p>
 
-    <p>The earlier version counted words and expected 20 to 60 words in the opening. That is a fair proxy, but it cannot tell a clear opening from a vague one of the right length. So we asked Jev:</p>
+    <p>Before Jev, this check counted words and expected 20 to 60 words in the opening. That is a fair proxy, but it cannot tell a clear opening from a vague one of the right length. Telling them apart takes something that reads the text. A large language model could do that, but running one on every page of every analysis gets expensive fast, and it writes text we don't need. Jev answers a narrow question like this with a probability and writes nothing, so we asked Jev:</p>
 
     <ul>
       <li>We send the page title and up to three opening paragraphs, each cut to 1,000 characters.</li>
@@ -291,9 +291,9 @@
       <li>At 70% or more the check passes. At 30% or less it fails. In between it warns.</li>
     </ul>
 
-    <p>Those thresholds are TypeSafe's suggested starting points. Our code notes they are not yet tuned on real pages, so we treat them as provisional.</p>
+    <p>Those thresholds are TypeSafe's suggested starting points. Our code notes they are not yet tuned on real pages, so we treat them as provisional. Asking twice about the same page can also land a few points apart, enough to cross a pass mark.</p>
 
-    <p>The check falls back to the word count when there is no API key, when a call fails, or when the daily or monthly cap is reached. An analysis does not fail because Jev is missing or unreachable.</p>
+    <p>Without an API key, when a call fails, or once the daily or monthly cap is reached, the old word count fills in. Each call has a 10-second timeout, and an analysis does not fail because Jev is missing or unreachable.</p>
 
     <figure class="diagram flow" id="stride-flow" data-motion-root data-motion-mode="step" data-step-count="8" data-step-current="8" data-frame="static" data-static-frame="complete" aria-label="Stride request flow">
       <div class="diagram-container">
@@ -387,9 +387,13 @@
       <figcaption>Stride with Jev on. Here Jev (blue) took over from a word count, which now runs only when Jev gives no answer. The one OpenAI call (orange) was there before and still writes the fixes.</figcaption>
     </figure>
 
+    <p>Jev also answers a second set of questions about each page, in a separate request. We kept it apart on purpose: when the two were sent together, the direct-answer check changed status on 8 of 44 pages. The second set asks whether the title says what the page is about, whether the meta description matches the text and gives a reason to click, whether the text is concrete, whether strong claims are backed up, and who the page is for. These show as advice. Each one passes or warns, a question Jev is unsure about is left out, and no score changes. A recommendation that rests only on these judgments is titled "AI opinion".</p>
+
+    <p>The AI visibility tool uses Jev in two more places. For each question you track, Jev picks the page of your site most likely to answer it, and says whether that page's text answers it. It also reads each AI answer that names your brand and says how the answer treats you: recommended, only mentioned, advised against, may be another company, or unclear. Jev reads one answer at a time, so the next run may treat you differently.</p>
+
     <p><strong>Spend caps.</strong> <code>TYPESAFE_CALLS_PER_DAY</code> and <code>TYPESAFE_CALLS_PER_MONTH</code> set one global budget shared by all users. While adding them we hit a bug where the cap checks failed on worker threads with "Working outside of application context", which broke any analysis once a cap was set. We fixed it in the same change.</p>
 
-    <p><strong>Privacy.</strong> Stride sends the title and opening paragraphs of every analysed page to TypeSafe, including competitor pages that users add. The privacy policy names TypeSafe only when a key is configured.</p>
+    <p><strong>Privacy.</strong> For each analysed page, Stride sends TypeSafe the title, meta description, headings, the opening paragraphs and the first 6,000 characters of text, including competitor pages that users add. The address is not sent. Turning on AI visibility sends more: the questions you track, your domain, your page paths and link texts, the text of one likely page per question, and each answer that names your brand. The privacy policy lists all of it, and names TypeSafe only when a key is configured.</p>
 
     <p><code>scripts/demo_jev.py</code> shows the check both ways on four sample pages, which is the quickest way to see the difference.</p>
 
@@ -411,7 +415,7 @@
       <li>HabitatIQ's comparison results are not yet recorded in the repository.</li>
     </ul>
 
-    <p>Neither app depends on Jev. It answers the small questions that rules handled badly, and the code decides what to do with each answer.</p>
+    <p>Neither app depends on Jev. Jev makes the small decisions that rules handled badly, and each app keeps the old rule as a fallback.</p>
   </article>
 </div>
 <!-- Diagram playback from diagram-design, MIT License, Copyright (c) 2025 Cathryn Lavery: https://github.com/cathrynlavery/diagram-design -->
