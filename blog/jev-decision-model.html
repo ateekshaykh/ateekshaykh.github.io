@@ -95,9 +95,9 @@
   #stride-flow[data-step-current="3"] .flow-dot { transform: translateY(192px); }
   #stride-flow[data-step-current="4"] .flow-dot { transform: translateY(192px); }
   #stride-flow[data-step-current="5"] .flow-dot { transform: translateY(304px); }
-  #stride-flow[data-step-current="6"] .flow-dot { transform: translateY(400px); }
-  #stride-flow[data-step-current="7"] .flow-dot { transform: translateY(496px); }
-  #stride-flow[data-step-current="8"] .flow-dot { transform: translateY(608px); }
+  #stride-flow[data-step-current="6"] .flow-dot { transform: translateY(416px); }
+  #stride-flow[data-step-current="7"] .flow-dot { transform: translateY(512px); }
+  #stride-flow[data-step-current="8"] .flow-dot { transform: translateY(624px); }
   [data-motion-controls] { display: none; align-items: center; flex-wrap: wrap; gap: 8px; max-width: 560px; margin: 12px auto 0; }
   .motion-ready [data-motion-controls] { display: flex; }
   [data-motion-controls][hidden] { display: none !important; }
@@ -156,9 +156,9 @@
     <figure class="diagram">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="img/jev-stack-dark.svg">
-        <img src="img/jev-stack-light.svg" alt="Exploded stack. Built-in rules sit at the base, then the Jev model, guardrails, a confidence gate, and the two apps on top. Jev is the highlighted layer.">
+        <img src="img/jev-stack-light.svg" alt="Exploded stack, read from the bottom up. The Jev model is the highlighted base, then guardrails, a confidence gate, the old rules as a dashed fallback layer, and the two apps on top.">
       </picture>
-      <figcaption>Jev is one layer, not the whole stack. If it is off or unreachable, the built-in rules still answer.</figcaption>
+      <figcaption>Read from the bottom up: Jev makes the decision, and the old rules (dashed) step in only when it has no answer we can use.</figcaption>
     </figure>
 
     <h2>HabitatIQ: understanding chat messages</h2>
@@ -179,7 +179,7 @@
       <div class="diagram-container">
       <svg viewBox="0 0 528 708" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="habitatiq-flow-title habitatiq-flow-desc">
         <title id="habitatiq-flow-title">How a HabitatIQ chat message becomes a reply</title>
-        <desc id="habitatiq-flow-desc">A chat message goes to Jev, which reads its intent, metric and whether it is a follow-up. When Jev is sure, the keyword rules and the separate OpenAI call that sorted the intent are skipped. The city data is fetched, OpenAI writes the reply, and the visitor gets it with a city card. LLM calls for this message drop from two to one.</desc>
+        <desc id="habitatiq-flow-desc">A chat message goes to Jev, which decides its intent, its metric and whether it is a follow-up. When Jev is sure, its answers are used. The old keyword rules, and the OpenAI call that sorted the intent when they could not, are the fallback for when Jev is unsure, off or unreachable. Code looks up the city, OpenAI writes the reply, and the visitor gets it with a city card. LLM calls for this message drop from two to one.</desc>
         <defs>
           <marker id="habitatiq-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="f-muted" points="0 0, 8 3, 0 6" fill="#5b6474"/></marker>
         </defs>
@@ -201,20 +201,20 @@
           <text class="t-ink" x="152" y="53" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">“And the pollution there?”</text>
           <text class="t-muted" x="152" y="72" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">visitor, after asking about Pune</text>
         </g>
-        <g data-motion-item data-step="2" aria-label="Jev reads intent, metric and follow-up">
+        <g data-motion-item data-step="2" aria-label="Jev decides intent, metric and follow-up">
           <rect class="card" x="16" y="124" width="272" height="72" rx="6" fill="#ffffff"/><rect class="tint-jev" x="16" y="124" width="272" height="72" rx="6" fill="rgba(47,111,237,0.10)"/>
           <rect class="box s-jev" x="16" y="124" width="272" height="72" rx="6" fill="none" stroke="#2f6fed" stroke-width="1.2"/>
           <text class="t-jev" x="152" y="144" text-anchor="middle" fill="#2f6fed" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.08em">JEV</text>
-          <text class="t-ink" x="152" y="166" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Jev reads the message</text>
-          <text class="t-muted" x="152" y="185" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">intent · metric · follow-up?</text>
+          <text class="t-ink" x="152" y="166" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Jev makes three decisions</text>
+          <text class="t-muted" x="152" y="185" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">intent · metric · follow-up</text>
         </g>
         <g data-motion-item data-step="3" aria-label="The code checks whether Jev is sure enough"><path class="card box s-plain" d="M152 240 L236 284 L152 328 L68 284 Z" fill="#ffffff" stroke="#1d2330" stroke-width="1.2"/><text class="t-ink" x="152" y="289" text-anchor="middle" fill="#1d2330" font-size="15" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Sure enough?</text></g>
-        <g data-motion-item data-step="4" aria-label="Keyword rules are skipped">
-          <text class="t-muted" x="424" y="240" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">SKIPPED IF JEV IS SURE</text>
+        <g data-motion-item data-step="4" aria-label="The old keyword rules are only a fallback, so they are skipped">
+          <text class="t-muted" x="424" y="240" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">OLD PATH, NOW FALLBACK</text>
           <rect class="card" x="336" y="256" width="176" height="56" rx="6" fill="#ffffff"/>
           <rect class="box s-plain" x="336" y="256" width="176" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2" stroke-dasharray="4,3"/>
           <text class="t-ink" x="424" y="281" text-anchor="middle" fill="#1d2330" font-size="15" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600" text-decoration="line-through">Keyword rules</text>
-          <text class="t-muted" x="424" y="300" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">decide, as before Jev</text>
+          <text class="t-muted" x="424" y="300" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">if Jev is unsure or off</text>
         </g>
         <g data-motion-item data-step="4" aria-label="The OpenAI call that sorted the intent is skipped">
           <rect class="card" x="336" y="356" width="176" height="72" rx="6" fill="#ffffff"/>
@@ -223,11 +223,11 @@
           <text class="t-ink" x="424" y="398" text-anchor="middle" fill="#1d2330" font-size="15" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600" text-decoration="line-through">OpenAI sorts intent</text>
           <text class="t-muted" x="424" y="417" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">if rules can’t tell</text>
         </g>
-        <g data-motion-item data-step="5" aria-label="The city data is fetched">
+        <g data-motion-item data-step="5" aria-label="Code finds the city name and fetches its data">
           <rect class="card" x="16" y="364" width="272" height="56" rx="6" fill="#ffffff"/>
           <rect class="box s-plain" x="16" y="364" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
-          <text class="t-ink" x="152" y="389" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Fetch the city data</text>
-          <text class="t-muted" x="152" y="408" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">from the PostgreSQL database</text>
+          <text class="t-ink" x="152" y="389" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Code looks up the city</text>
+          <text class="t-muted" x="152" y="408" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">name from the chat, then its data</text>
         </g>
         <g data-motion-item data-step="6" aria-label="OpenAI writes the reply">
           <rect class="card" x="16" y="460" width="272" height="72" rx="6" fill="#ffffff"/><rect class="tint-llm" x="16" y="460" width="272" height="72" rx="6" fill="rgba(180,83,9,0.10)"/>
@@ -262,7 +262,7 @@
       </div>
       <p class="sr-only" data-motion-status role="status" aria-live="polite" aria-atomic="true"></p>
       <noscript><p>Playback needs JavaScript. The complete diagram is shown above.</p></noscript>
-      <figcaption>HabitatIQ with Jev on. Blue is Jev, orange is a call to OpenAI. When Jev is sure, the separate call that sorted the intent (dashed) is skipped. OpenAI still writes the reply.</figcaption>
+      <figcaption>HabitatIQ with Jev and OpenAI on. Jev (blue) makes the decisions. The old path (dashed) is the fallback for answers Jev is unsure of. When Jev is sure, the OpenAI call that sorted the intent is skipped. OpenAI (orange) still writes the reply.</figcaption>
     </figure>
 
     <p>We added some limits on purpose:</p>
@@ -297,21 +297,21 @@
 
     <figure class="diagram flow" id="stride-flow" data-motion-root data-motion-mode="step" data-step-count="8" data-step-current="8" data-frame="static" data-static-frame="complete" aria-label="Stride request flow">
       <div class="diagram-container">
-      <svg viewBox="0 0 528 772" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="stride-flow-title stride-flow-desc">
+      <svg viewBox="0 0 528 788" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="stride-flow-title stride-flow-desc">
         <title id="stride-flow-title">How Stride audits a page</title>
-        <desc id="stride-flow-desc">A URL is loaded and its title and opening paragraphs go to Jev, which judges whether the opening says what the page is about. The old word count runs only if Jev gives no answer. The verdict joins the other checks, OpenAI writes the fixes, and the user gets the report. Stride made one LLM call per audit before Jev and still makes one.</desc>
+        <desc id="stride-flow-desc">A page is loaded and Jev is asked about it in two separate requests. The first gets the title and opening paragraphs and judges whether the opening says what the page is about; the old word count fills in only when Jev gives no answer. The second gets the title, meta description, headings and text and reviews the wording. The first result counts towards the score and the second is advice. OpenAI writes the fixes and the user gets the report. Stride made one LLM call per audit before Jev and still makes one.</desc>
         <defs>
           <marker id="stride-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="f-muted" points="0 0, 8 3, 0 6" fill="#5b6474"/></marker>
         </defs>
-        <rect class="paper" width="528" height="772" fill="#f6f7f9"/>
+        <rect class="paper" width="528" height="788" fill="#f6f7f9"/>
         <path class="s-muted" d="M152 84 V123" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
         <path class="s-muted" d="M152 180 V219" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
         <path class="s-muted" d="M152 292 V331" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
-        <path class="s-muted" d="M152 388 V427" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
-        <path class="s-muted" d="M152 484 V523" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
-        <path class="s-muted" d="M152 596 V635" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
+        <path class="s-muted" d="M152 404 V443" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
+        <path class="s-muted" d="M152 500 V539" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
+        <path class="s-muted" d="M152 612 V651" fill="none" stroke="#5b6474" stroke-width="1.2" marker-end="url(#stride-flow-arrow)"/>
         <path class="s-muted" d="M288 256 H335" fill="none" stroke="#5b6474" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#stride-flow-arrow)"/>
-        <path class="s-muted" d="M424 284 V352 Q424 360 416 360 H289" fill="none" stroke="#5b6474" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#stride-flow-arrow)"/>
+        <path class="s-muted" d="M424 284 V464 Q424 472 416 472 H289" fill="none" stroke="#5b6474" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#stride-flow-arrow)"/>
         <circle data-motion-item data-step="1" data-motion-decorative aria-hidden="true" focusable="false" class="flow-dot" cx="152" cy="14" r="6" fill="#1d2330"/>
         <g data-motion-item data-step="1" aria-label="The user enters a URL">
           <rect class="card" x="16" y="28" width="272" height="56" rx="6" fill="#ffffff"/>
@@ -323,55 +323,56 @@
           <rect class="card" x="16" y="124" width="272" height="56" rx="6" fill="#ffffff"/>
           <rect class="box s-plain" x="16" y="124" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
           <text class="t-ink" x="152" y="149" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Load the page</text>
-          <text class="t-muted" x="152" y="168" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">title + opening paragraphs</text>
+          <text class="t-muted" x="152" y="168" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">the address is not sent to Jev</text>
         </g>
-        <g data-motion-item data-step="3" aria-label="Jev judges whether the opening says what the page is about">
+        <g data-motion-item data-step="3" aria-label="First request: Jev judges whether the opening says what the page is about">
           <rect class="card" x="16" y="220" width="272" height="72" rx="6" fill="#ffffff"/><rect class="tint-jev" x="16" y="220" width="272" height="72" rx="6" fill="rgba(47,111,237,0.10)"/>
           <rect class="box s-jev" x="16" y="220" width="272" height="72" rx="6" fill="none" stroke="#2f6fed" stroke-width="1.2"/>
-          <text class="t-jev" x="152" y="240" text-anchor="middle" fill="#2f6fed" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.08em">JEV</text>
+          <text class="t-jev" x="152" y="240" text-anchor="middle" fill="#2f6fed" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.08em">JEV · REQUEST 1</text>
           <text class="t-ink" x="152" y="262" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Jev judges the opening</text>
-          <text class="t-muted" x="152" y="281" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">does it say what the page is?</text>
+          <text class="t-muted" x="152" y="281" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">from title + opening paragraphs</text>
         </g>
-        <g data-motion-item data-step="4" aria-label="The old word count is skipped">
-          <text class="t-muted" x="424" y="212" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">ONLY IF NO JEV ANSWER</text>
+        <g data-motion-item data-step="4" aria-label="The old word count is only a fallback, so it is skipped">
+          <text class="t-muted" x="424" y="212" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">OLD RULE, NOW FALLBACK</text>
           <rect class="card" x="336" y="228" width="176" height="56" rx="6" fill="#ffffff"/>
           <rect class="box s-plain" x="336" y="228" width="176" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2" stroke-dasharray="4,3"/>
           <text class="t-ink" x="424" y="253" text-anchor="middle" fill="#1d2330" font-size="15" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600" text-decoration="line-through">Count the words</text>
-          <text class="t-muted" x="424" y="272" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">20 to 60 words = pass</text>
+          <text class="t-muted" x="424" y="272" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">if Jev gives no answer</text>
         </g>
-        <g data-motion-item data-step="5" aria-label="The probability becomes pass, warn or fail">
-          <rect class="card" x="16" y="332" width="272" height="56" rx="6" fill="#ffffff"/>
-          <rect class="box s-plain" x="16" y="332" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
-          <text class="t-ink" x="152" y="357" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Pass, warn or fail</text>
-          <text class="t-muted" x="152" y="376" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">70%+ passes, 30% or less fails</text>
+        <g data-motion-item data-step="5" aria-label="Second request: Jev reviews the title, description, headings and text">
+          <rect class="card" x="16" y="332" width="272" height="72" rx="6" fill="#ffffff"/><rect class="tint-jev" x="16" y="332" width="272" height="72" rx="6" fill="rgba(47,111,237,0.10)"/>
+          <rect class="box s-jev" x="16" y="332" width="272" height="72" rx="6" fill="none" stroke="#2f6fed" stroke-width="1.2"/>
+          <text class="t-jev" x="152" y="352" text-anchor="middle" fill="#2f6fed" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.08em">JEV · REQUEST 2</text>
+          <text class="t-ink" x="152" y="374" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Jev reviews the wording</text>
+          <text class="t-muted" x="152" y="393" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">title, description, headings, text</text>
         </g>
-        <g data-motion-item data-step="6" aria-label="The result joins the other checks">
-          <rect class="card" x="16" y="428" width="272" height="56" rx="6" fill="#ffffff"/>
-          <rect class="box s-plain" x="16" y="428" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
-          <text class="t-ink" x="152" y="453" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Score the page</text>
-          <text class="t-muted" x="152" y="472" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">one of 10 AI-search checks</text>
+        <g data-motion-item data-step="6" aria-label="The opening counts towards the score and the wording review is advice">
+          <rect class="card" x="16" y="444" width="272" height="56" rx="6" fill="#ffffff"/>
+          <rect class="box s-plain" x="16" y="444" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
+          <text class="t-ink" x="152" y="469" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Score the page</text>
+          <text class="t-muted" x="152" y="488" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">opening counts, wording is advice</text>
         </g>
         <g data-motion-item data-step="7" aria-label="OpenAI writes the fixes">
-          <rect class="card" x="16" y="524" width="272" height="72" rx="6" fill="#ffffff"/><rect class="tint-llm" x="16" y="524" width="272" height="72" rx="6" fill="rgba(180,83,9,0.10)"/>
-          <rect class="box s-llm" x="16" y="524" width="272" height="72" rx="6" fill="none" stroke="#b45309" stroke-width="1.2"/>
-          <text class="t-llm" x="152" y="544" text-anchor="middle" fill="#b45309" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.08em">LLM CALL</text>
-          <text class="t-ink" x="152" y="566" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">OpenAI writes the fixes</text>
-          <text class="t-muted" x="152" y="585" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">from all the check results</text>
+          <rect class="card" x="16" y="540" width="272" height="72" rx="6" fill="#ffffff"/><rect class="tint-llm" x="16" y="540" width="272" height="72" rx="6" fill="rgba(180,83,9,0.10)"/>
+          <rect class="box s-llm" x="16" y="540" width="272" height="72" rx="6" fill="none" stroke="#b45309" stroke-width="1.2"/>
+          <text class="t-llm" x="152" y="560" text-anchor="middle" fill="#b45309" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" letter-spacing="0.08em">LLM CALL</text>
+          <text class="t-ink" x="152" y="582" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">OpenAI writes the fixes</text>
+          <text class="t-muted" x="152" y="601" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">from the checks and Jev’s advice</text>
         </g>
         <g data-motion-item data-step="8" aria-label="The user gets the report">
-          <rect class="card" x="16" y="636" width="272" height="56" rx="6" fill="#ffffff"/>
-          <rect class="box s-plain" x="16" y="636" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
-          <text class="t-ink" x="152" y="661" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Audit report</text>
-          <text class="t-muted" x="152" y="680" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">scores, checks and ranked fixes</text>
+          <rect class="card" x="16" y="652" width="272" height="56" rx="6" fill="#ffffff"/>
+          <rect class="box s-plain" x="16" y="652" width="272" height="56" rx="6" fill="none" stroke="#1d2330" stroke-width="1.2"/>
+          <text class="t-ink" x="152" y="677" text-anchor="middle" fill="#1d2330" font-size="16" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">Audit report</text>
+          <text class="t-muted" x="152" y="696" text-anchor="middle" fill="#5b6474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">scores, advice and ranked fixes</text>
         </g>
-        <g data-motion-item data-step="8" aria-label="LLM calls per audit stay at one"><text class="t-llm" x="424" y="644" text-anchor="middle" fill="#b45309" font-size="32" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="700">1 → 1</text><text class="t-ink" x="424" y="668" text-anchor="middle" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">LLM calls per audit</text><text class="t-muted" x="424" y="686" text-anchor="middle" fill="#5b6474" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Jev replaced a rule here</text></g>
-        <line class="s-rule" x1="16" y1="724" x2="512" y2="724" stroke="#5b6474" stroke-opacity="0.3" stroke-width="0.8"/>
-        <rect class="s-jev tint-jev" x="16" y="740" width="20" height="14" rx="3" fill="rgba(47,111,237,0.10)" stroke="#2f6fed" stroke-width="1.2"/>
-        <text class="t-ink" x="44" y="752" text-anchor="start" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Jev</text>
-        <rect class="s-llm tint-llm" x="96" y="740" width="20" height="14" rx="3" fill="rgba(180,83,9,0.10)" stroke="#b45309" stroke-width="1.2"/>
-        <text class="t-ink" x="124" y="752" text-anchor="start" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">LLM call</text>
-        <rect class="s-plain" x="216" y="740" width="20" height="14" rx="3" fill="none" stroke="#1d2330" stroke-width="1.2" stroke-dasharray="4,3"/>
-        <text class="t-ink" x="244" y="752" text-anchor="start" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Rule Jev replaces, kept as fallback</text>
+        <g data-motion-item data-step="8" aria-label="LLM calls per audit stay at one"><text class="t-llm" x="424" y="660" text-anchor="middle" fill="#b45309" font-size="32" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="700">1 → 1</text><text class="t-ink" x="424" y="684" text-anchor="middle" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="600">LLM calls per audit</text><text class="t-muted" x="424" y="702" text-anchor="middle" fill="#5b6474" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Jev does the judging</text></g>
+        <line class="s-rule" x1="16" y1="740" x2="512" y2="740" stroke="#5b6474" stroke-opacity="0.3" stroke-width="0.8"/>
+        <rect class="s-jev tint-jev" x="16" y="756" width="20" height="14" rx="3" fill="rgba(47,111,237,0.10)" stroke="#2f6fed" stroke-width="1.2"/>
+        <text class="t-ink" x="44" y="768" text-anchor="start" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Jev</text>
+        <rect class="s-llm tint-llm" x="96" y="756" width="20" height="14" rx="3" fill="rgba(180,83,9,0.10)" stroke="#b45309" stroke-width="1.2"/>
+        <text class="t-ink" x="124" y="768" text-anchor="start" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">LLM call</text>
+        <rect class="s-plain" x="216" y="756" width="20" height="14" rx="3" fill="none" stroke="#1d2330" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <text class="t-ink" x="244" y="768" text-anchor="start" fill="#1d2330" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Old rule, now the fallback</text>
       </svg>
       </div>
       <div data-motion-controls role="group" aria-label="Playback controls: Stride request flow">
@@ -384,7 +385,7 @@
       </div>
       <p class="sr-only" data-motion-status role="status" aria-live="polite" aria-atomic="true"></p>
       <noscript><p>Playback needs JavaScript. The complete diagram is shown above.</p></noscript>
-      <figcaption>Stride with Jev on. Here Jev (blue) took over from a word count, which now runs only when Jev gives no answer. The one OpenAI call (orange) was there before and still writes the fixes.</figcaption>
+      <figcaption>Stride with Jev on. Jev (blue) is asked twice about each page: once about the opening, which is scored, and once about the wording, which is only advice. The old word count (dashed) fills in when Jev gives no answer. The AI visibility tool also uses Jev, and is not shown here.</figcaption>
     </figure>
 
     <p>Jev also answers a second set of questions about each page, in a separate request. We kept it apart on purpose: when the two were sent together, the direct-answer check changed status on 8 of 44 pages. The second set asks whether the title says what the page is about, whether the meta description matches the text and gives a reason to click, whether the text is concrete, whether strong claims are backed up, and who the page is for. These show as advice. Each one passes or warns, a question Jev is unsure about is left out, and no score changes. A recommendation that rests only on these judgments is titled "AI opinion".</p>
